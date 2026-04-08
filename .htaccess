@@ -1,0 +1,38 @@
+<?php
+// ============================================================
+// FIX 5b — Restore clean .htaccess
+// ============================================================
+
+$htaccess = __DIR__ . '/.htaccess';
+$backup   = __DIR__ . '/htaccess_backup';
+
+// Save old broken one just in case
+if (file_exists($htaccess)) {
+    copy($htaccess, __DIR__ . '/htaccess_broken_backup');
+    echo "[SAVED] Broken .htaccess → htaccess_broken_backup\n";
+}
+
+$clean = <<<HTACCESS
+Options -Indexes
+Options +FollowSymLinks
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<FilesMatch "\.(env|log|sql|sh|bak)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+HTACCESS;
+
+if (file_put_contents($htaccess, $clean)) {
+    echo "[OK]  Clean .htaccess written.\n";
+    echo "[OK]  Reload your site now!\n";
+} else {
+    echo "[FAIL] Could not write .htaccess — try via FTP manually.\n";
+}
